@@ -1,9 +1,10 @@
 # Prompt: construir o LifeOS real
 
-> Cole este texto inteiro numa sessão do Claude Code aberta dentro de um clone vazio de `osamuelsublate/lifeos`
-> (ou aponte para este arquivo: "leia `prompt-projeto-real.md` e siga").
-> Ele foi escrito a partir do protótipo `osamuelsublate/lifeos-prototype` (commit `5a76578`) e da documentação oficial
-> do Claude Agent SDK conferida em 28 de novembro de 2026.
+> Para usar: abra uma sessão do Claude Code dentro de um clone vazio de
+> [`osamuelsublate/lifeos`](https://github.com/osamuelsublate/lifeos) e cole este texto, ou peça: "leia
+> https://github.com/osamuelsublate/lifeos-prototype/blob/main/prompt-projeto-real.md (com `gh api`) e siga".
+> Escrito a partir do protótipo [`osamuelsublate/lifeos-prototype`](https://github.com/osamuelsublate/lifeos-prototype)
+> e da documentação oficial do Claude Agent SDK conferida em 28 de novembro de 2026.
 
 ---
 
@@ -25,15 +26,38 @@ O repositório `osamuelsublate/lifeos` é **público**. Nada de segredo, dado pe
 
 ## 1. Antes de escrever código
 
-### 1.1 Traga o protótipo
+### 1.1 O protótipo fica no GitHub
 
-O protótipo é privado. Clone-o **fora** do repositório novo, como referência somente leitura:
+O protótipo mora em https://github.com/osamuelsublate/lifeos-prototype e **é consultado lá**. Todas as referências
+deste prompt são links para ele (ramo `main`).
+
+- **Não clone o protótipo** e não mantenha uma cópia dele na máquina. Leia cada arquivo quando precisar dele.
+- O repositório é **privado**: uma busca na web ou um `curl` do link não funcionam. Leia pelo `gh`, que já está com
+  acesso à conta:
 
 ```bash
-gh repo clone osamuelsublate/lifeos-prototype ../lifeos-prototype
+# um arquivo (o caminho é o que vem depois de /blob/main/ no link)
+gh api repos/osamuelsublate/lifeos-prototype/contents/docs/03-agenda.md -H "Accept: application/vnd.github.raw"
+
+# o que tem numa pasta
+gh api repos/osamuelsublate/lifeos-prototype/contents/assets/paginas --jq '.[].name'
+
+# a árvore inteira
+gh api "repos/osamuelsublate/lifeos-prototype/git/trees/main?recursive=1" --jq '.tree[].path'
 ```
 
-Nunca edite o protótipo. Quando copiar código dele, copie para dentro do `lifeos` e adapte ali.
+Para achar onde algo é usado, a busca de código do GitHub (`gh search code --repo …`) pode não ter o repositório
+indexado e voltar vazia. Não conclua que algo não existe por ela: liste a árvore e leia os arquivos da pasta.
+
+- **Portar um arquivo** é a única forma de o código do protótipo entrar na máquina: baixe aquele arquivo direto para o
+  destino dentro do `lifeos` e adapte ali.
+
+```bash
+gh api repos/osamuelsublate/lifeos-prototype/contents/assets/app.js -H "Accept: application/vnd.github.raw" > front/assets/app.js
+```
+
+- **Imagens** (os prints do tutorial): baixe só a que for olhar para a pasta temporária da sessão, abra e apague.
+- Nunca edite o protótipo, nem abra PR nele.
 
 ### 1.2 Leia nesta ordem
 
@@ -41,28 +65,33 @@ Leia de verdade, não só os títulos. A ordem importa: as regras vêm antes dos
 
 | # | Arquivo do protótipo | Por quê |
 |---|---|---|
-| 1 | `README.md` | As três peças, as regras do produto, a estrutura |
-| 2 | `docs/integracao-com-o-claude.md` | **O mapa de cada conceito do LifeOS para o mecanismo do Claude.** É a base deste projeto. Leia as seções 1 a 18 |
-| 3 | `docs/arquitetura.md` | O contrato de uma página (§6), o objeto `app` (§7), a `loja` (§8), os eventos `lifeos:*` (§9), o chat (§10), o design system (§12), o 3D (§14), as chaves de `localStorage` (§15) |
-| 4 | `docs/06-entregas-e-aprovacoes.md` | As duas regras que explicam tudo (§0) e o ciclo de uma execução (§3) |
-| 5 | `docs/01-navegacao-e-chat.md` | A casca: cabeçalho, abas, chat flutuante, captura, atalhos |
-| 6 | `docs/dados-de-exemplo.md` e `docs/onboarding.md` | O que é exemplo e como o tour funciona |
-| 7 | As outras áreas, **quando for implementá-las**: `02-inicio`, `03-agenda`, `04-diario`, `05-email`, `07-memoria`, `08-apps`, `09-claude`, `10-configuracoes` | Cada uma descreve cada botão, gesto, menu, janela, estado e o tipo (A, B, C) de cada região |
-| 8 | `tests/README.md` e os testes | O que já é verificado e como |
+| 1 | [`README.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/README.md) | As três peças, as regras do produto, a estrutura |
+| 2 | [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) | **O mapa de cada conceito do LifeOS para o mecanismo do Claude.** É a base deste projeto. Leia as seções 1 a 18 |
+| 3 | [`docs/arquitetura.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/arquitetura.md) | O contrato de uma página (§6), o objeto `app` (§7), a `loja` (§8), os eventos `lifeos:*` (§9), o chat (§10), o design system (§12), o 3D (§14), as chaves de `localStorage` (§15) |
+| 4 | [`docs/06-entregas-e-aprovacoes.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/06-entregas-e-aprovacoes.md) | As duas regras que explicam tudo (§0) e o ciclo de uma execução (§3) |
+| 5 | [`docs/01-navegacao-e-chat.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/01-navegacao-e-chat.md) | A casca: cabeçalho, abas, chat flutuante, captura, atalhos |
+| 6 | [`docs/dados-de-exemplo.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/dados-de-exemplo.md) e [`docs/onboarding.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/onboarding.md) | O que é exemplo e como o tour funciona |
+| 7 | As outras áreas, **quando for implementá-las**: [`02-inicio`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/02-inicio.md), [`03-agenda`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/03-agenda.md), [`04-diario`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/04-diario.md), [`05-email`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/05-email.md), [`07-memoria`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md), [`08-apps`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/08-apps.md), [`09-claude`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/09-claude.md), [`10-configuracoes`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/10-configuracoes.md) | Cada uma descreve cada botão, gesto, menu, janela, estado e o tipo (A, B, C) de cada região |
+| 8 | [`tests/README.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/tests/README.md) e os [testes](https://github.com/osamuelsublate/lifeos-prototype/tree/main/tests) | O que já é verificado e como |
 
 Cada documento de área termina com uma seção de **limites e incoerências conhecidas**. Não porte esses defeitos:
 corrija-os (por exemplo, o resumo de Rotinas que mostra "160% de 272% em tetos", o app criado que some ao recarregar,
 a data de "hoje" fixa em 26 de novembro de 2026).
 
-### 1.3 Rode o protótipo
+### 1.3 Veja as telas
 
-```bash
-cd ../lifeos-prototype && python3 -m http.server 7799
-```
+Antes de portar o front, veja as telas pelo tutorial do protótipo, sem rodar nada:
 
-Abra `http://localhost:7799/index.html`, faça o tour completo (menu do perfil → "Tour completo") e use cada tela.
-Rode os testes (`uv run --with playwright python tests/todos.py http://localhost:7799/index.html`). Você precisa
-saber como cada coisa se comporta antes de torná-la real.
+- [`tutorial/dados.json`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/tutorial/dados.json): as 42
+  telas do tour completo, com a rota, os textos de cada região ("você faz", "o Claude faz") e a caixa de cada região
+  no print.
+- [`tutorial/claro/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/tutorial/claro) e
+  [`tutorial/escuro/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/tutorial/escuro): um print de cada
+  tela em cada tema (`agenda.jpg`, `memoria.jpg`…).
+
+Na Fase 0 o front é portado para dentro do `lifeos`. A partir dali, rode-o pela ponte, faça o tour completo (menu do
+perfil → "Tour completo"), use cada tela e rode os testes portados. Você precisa saber como cada coisa se comporta
+antes de torná-la real.
 
 > Nesta máquina, as portas 8730, 8765 e 8791 já estão ocupadas por outros serviços. Use as portas deste prompt.
 
@@ -108,7 +137,7 @@ textos da interface, para o tour e para as skills.
     segue.
 11. **Visual:** tema claro e escuro, padrões do GitHub (cabeçalho global, abas com contadores, listas com filtros,
     detalhe com barra lateral, "Actions" para execuções), ícones com `title`, nada de texto onde o componente se
-    explica, 3D mantido (galáxia, skyline, pipeline, grafo, anéis). O design system é o `assets/ds.css` do protótipo.
+    explica, 3D mantido (galáxia, skyline, pipeline, grafo, anéis). O design system é o [`assets/ds.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/ds.css) do protótipo.
 12. **Onboarding sempre.** Toda tela nova ou mudada chega com o tour atualizado, e a cobertura continua em 100%.
 13. **Português do Brasil** em toda a interface, nas skills, nos commits e na documentação. Identificadores de código
     seguem o protótipo (em português).
@@ -151,7 +180,7 @@ textos da interface, para o tour e para as skills.
 
 | Peça | Escolha | Observação |
 |---|---|---|
-| Monorepo | npm workspaces: `ponte/`, `front/`, `cofre-modelo/`, `semente/`, `tests/` | Um `npm install` e um `npm run dev` na raiz |
+| Monorepo | npm workspaces: `ponte/`, `front/`, `cofre-modelo/`, `semente/`, [`tests/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/tests) | Um `npm install` e um `npm run dev` na raiz |
 | Ponte | Node 22 LTS, TypeScript estrito, **Fastify**, **zod** para validar cada corpo e cada frontmatter | `tsx` em dev; `tsc` no build |
 | Motor | **`@anthropic-ai/claude-agent-sdk`** (o pacote já traz o binário do Claude Code) | Ver seção 6 |
 | Estado operacional | **SQLite** (`better-sqlite3`), arquivo em `~/.local/share/lifeos/lifeos.db` (fora do cofre) | Execuções, eventos do stream, aprovações, notificações, entregas lidas, uso, cache do Google, índice de busca (FTS5) |
@@ -161,7 +190,7 @@ textos da interface, para o tour e para as skills.
 | Frontmatter | `gray-matter` + zod | Valida o tipo de cada nota |
 | Google | `googleapis` (Calendar v3 e Gmail v1) com OAuth de app instalado (redirecionamento para `127.0.0.1`) | Tokens fora do cofre |
 | Front | **O código do protótipo, sem build e sem framework** (ES modules, `ds.css`, three.js pela CDN) | Ver 3.4 |
-| Testes | `vitest` (ponte), Playwright (navegador), em Node ou nos scripts Python do protótipo | Ver seção 14 |
+| Testes | `vitest` (ponte), Playwright (navegador), em Node ou nos [scripts Python do protótipo](https://github.com/osamuelsublate/lifeos-prototype/tree/main/tests) portados | Ver seção 14 |
 
 Funciona em Linux, WSL e macOS. Não use comandos de um sistema só (`sips`, `open`, caminhos do Chrome do mac).
 Para abrir o navegador, detecte `xdg-open`, `wslview` ou `open`.
@@ -179,7 +208,7 @@ O índice no SQLite é **cache**: um comando `lifeos reindexar` o refaz do zero 
 
 ### 3.4 O front: migrar sem reescrever
 
-O protótipo foi feito para isto (ver `docs/integracao-com-o-claude.md` §14 e `docs/arquitetura.md` §8): **a `loja`
+O protótipo foi feito para isto (ver [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §14 e [`docs/arquitetura.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/arquitetura.md) §8): **a `loja`
 continua sendo a fachada**, e só o que ela faz por dentro muda. O contrato das páginas (`rota`, `area`, `render`,
 `tour`) e os eventos da loja (`muda`, `entrega`, `notif`, `lente`) ficam iguais.
 
@@ -195,17 +224,17 @@ A estratégia:
    dispara `muda`. As páginas se redesenham como hoje.
 3. **Carregar sob demanda o que é pesado**: o corpo de uma nota, o corpo de um e-mail, o histórico git, os eventos de
    outro mês, a página de um artefato. A página mostra um estado de carregamento do design system e se redesenha quando
-   chega. Os módulos de `assets/dados/` viram **clientes** com as mesmas funções exportadas que as páginas já chamam
+   chega. Os módulos de [`assets/dados/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/assets/dados) viram **clientes** com as mesmas funções exportadas que as páginas já chamam
    (`ocorreEm`, `corDoCal`, `repeticaoTxt`…), lendo do cache.
 4. **Escrita otimista.** Uma ação tipo A muda o cache na hora, chama a ponte e, se a ponte recusar, desfaz e mostra o
    toast de erro. O "Desfazer" dos toasts continua funcionando.
-5. **Apague a simulação** quando cada área estiver ligada: `assets/dados/_volume.js`, os `FLUXOS` como fonte de etapas,
+5. **Apague a simulação** quando cada área estiver ligada: [`assets/dados/_volume.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/_volume.js), os `FLUXOS` como fonte de etapas,
    o `setInterval`, os textos fixos de `dados/entregas.js`, o roteiro fixo da entrevista do "Novo app", as respostas
    fixas de `responder()` em `app.js`. A simulação **não some do projeto**: ela vira o motor `simulado` da ponte
    (seção 6.6).
 6. **Data real.** Troque o "hoje" fixo do protótipo pela data do sistema, no fuso configurado.
 
-Para a tabela exata do que trocar em cada arquivo, use `docs/integracao-com-o-claude.md` §14.
+Para a tabela exata do que trocar em cada arquivo, use [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §14.
 
 ---
 
@@ -213,7 +242,7 @@ Para a tabela exata do que trocar em cada arquivo, use `docs/integracao-com-o-cl
 
 ### 4.1 Estrutura
 
-Comece pela que o protótipo mostra (`docs/integracao-com-o-claude.md` §4 e `docs/07-memoria.md` §4.3, "As três
+Comece pela que o protótipo mostra ([`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §4 e [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.3, "As três
 gavetas"). O modelo do cofre fica em `cofre-modelo/` no repositório; a Fase 1 o copia para a pasta escolhida.
 
 ```
@@ -240,29 +269,29 @@ gavetas"). O modelo do cofre fica em `cofre-modelo/` no repositório; a Fase 1 o
 ### 4.2 Os tipos de nota
 
 Defina um schema zod por tipo, com o tipo no frontmatter (`tipo:`). Use os campos que o protótipo já mostra, em
-`assets/dados/memoria.js` (`META`) e nas telas de cada área. No mínimo:
+[`assets/dados/memoria.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/memoria.js) (`META`) e nas telas de cada área. No mínimo:
 
 | Tipo | Onde | Campos (frontmatter) | Referência no protótipo |
 |---|---|---|---|
-| `nota` | gaveta Notas | `titulo`, `tags`, `criada`, `estagio: rabisco \| leitura \| permanente` (ideias), ligações `[[...]]` no corpo | `docs/07-memoria.md` §4.14–4.15 |
+| `nota` | gaveta Notas | `titulo`, `tags`, `criada`, `estagio: rabisco \| leitura \| permanente` (ideias), ligações `[[...]]` no corpo | [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.14–4.15 |
 | `captura` | `entrada/` | `criada`, `origem` (chat, captura rápida, e-mail), `destino_sugerido`, `anexos` | §4.19 |
-| `tarefa` | `tarefas/<lista>/` (uma nota por tarefa) | `id`, `lista`, `prioridade`, `data`, `hora`, `duracao`, `repete`, `lembrete`, `tags`, `feita`, `feita_em`, `anexos`, `subtarefas`, `skill` (se delegada) | `docs/03-agenda.md` §6, `assets/loja.js` (`tarefas`) |
-| `lista` | `tarefas/<lista>/_lista.md` | `nome`, `cor`, `icone`, `ordem` | `assets/dados/dominios.js` |
-| `diario` | `diario/AAAA-MM-DD.md` | `data`, `humor` (1–5), `pergunta`; o corpo é o texto do dia | `docs/04-diario.md` |
-| `habito` | `habitos/<slug>.md` + `habitos/registro.jsonl` | definição no `.md`; cada check-in é uma linha no `.jsonl` | `docs/03-agenda.md` §7 |
+| `tarefa` | `tarefas/<lista>/` (uma nota por tarefa) | `id`, `lista`, `prioridade`, `data`, `hora`, `duracao`, `repete`, `lembrete`, `tags`, `feita`, `feita_em`, `anexos`, `subtarefas`, `skill` (se delegada) | [`docs/03-agenda.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/03-agenda.md) §6, [`assets/loja.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/loja.js) (`tarefas`) |
+| `lista` | `tarefas/<lista>/_lista.md` | `nome`, `cor`, `icone`, `ordem` | [`assets/dados/dominios.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/dominios.js) |
+| `diario` | `diario/AAAA-MM-DD.md` | `data`, `humor` (1–5), `pergunta`; o corpo é o texto do dia | [`docs/04-diario.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/04-diario.md) |
+| `habito` | `habitos/<slug>.md` + `habitos/registro.jsonl` | definição no `.md`; cada check-in é uma linha no `.jsonl` | [`docs/03-agenda.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/03-agenda.md) §7 |
 | `foco` | `foco/registro.jsonl` | `inicio`, `fim`, `modo`, `tarefa` | §8 |
-| `entrega` | `entregas/AAAA-MM-DD-<slug>.md` | `tipo` (os de `TIPOS_ENTREGA`), `titulo`, `resumo`, `execucao`, `onde` (rótulo + rota), `decisao` | `docs/06-entregas-e-aprovacoes.md` §1.2 |
-| `artefato` | `artefatos/<slug>/artefato.md` + `v1.html`, `v2.html`… | `tipo`, `vivo`, `versao`, `de` (notas de origem), `publicado` | `docs/07-memoria.md` §4.22 |
-| registros de app | `financas/`, `treino/` | os campos que as telas de Finanças e Treino mostram | `docs/08-apps.md` §7–8 |
+| `entrega` | `entregas/AAAA-MM-DD-<slug>.md` | `tipo` (os de `TIPOS_ENTREGA`), `titulo`, `resumo`, `execucao`, `onde` (rótulo + rota), `decisao` | [`docs/06-entregas-e-aprovacoes.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/06-entregas-e-aprovacoes.md) §1.2 |
+| `artefato` | `artefatos/<slug>/artefato.md` + `v1.html`, `v2.html`… | `tipo`, `vivo`, `versao`, `de` (notas de origem), `publicado` | [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.22 |
+| registros de app | `financas/`, `treino/` | os campos que as telas de Finanças e Treino mostram | [`docs/08-apps.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/08-apps.md) §7–8 |
 
 Regras:
 
 - O schema roda ao gravar (ponte) e ao indexar. Nota inválida não quebra nada: aparece na Memória com um aviso e o
   motivo, e entra numa lista "Para rever".
 - **Mover ou renomear reescreve as ligações** `[[...]]` que apontam para a nota, num único commit.
-- A busca usa FTS5 sobre título, propriedades e corpo, e reproduz os filtros do protótipo (`docs/07-memoria.md` §4.26).
+- A busca usa FTS5 sobre título, propriedades e corpo, e reproduz os filtros do protótipo ([`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.26).
 - As ligações de volta (backlinks), o grafo 3D e a galáxia do Início leem o índice.
-- O histórico (`docs/07-memoria.md` §4.24) é `git log` e `git show` do cofre: quem escreveu (você ou qual execução),
+- O histórico ([`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.24) é `git log` e `git show` do cofre: quem escreveu (você ou qual execução),
   quando e o diff.
 
 ### 4.3 Git
@@ -277,7 +306,7 @@ Regras:
 
 ## 5. A API da ponte
 
-Comece pelo contrato de `docs/integracao-com-o-claude.md` §13 e complete-o para todas as áreas. Regras gerais:
+Comece pelo contrato de [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §13 e complete-o para todas as áreas. Regras gerais:
 
 - Corpo e resposta em JSON, validados com zod. Erros como `{ erro: { codigo, mensagem } }`, com a mensagem em
   português e pronta para o toast.
@@ -321,7 +350,7 @@ interface Motor {
 ```
 
 - `MotorClaude` (padrão): o Claude Agent SDK.
-- `MotorSimulado`: o porte de `FLUXOS` e de `passo()` de `assets/loja.js` (seção 6.6).
+- `MotorSimulado`: o porte de `FLUXOS` e de `passo()` de [`assets/loja.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/loja.js) (seção 6.6).
 - Escolha por `LIFEOS_MOTOR=claude|simulado` e por Configurações → Servidor local. **Os testes sempre usam o simulado.**
 
 A ponte guarda cada evento no SQLite (tabela `eventos_execucao`), para quem abre a execução depois ver o passo a passo
@@ -368,7 +397,7 @@ Pontos conferidos que mudam o desenho:
 
 ### 6.3 O que vai no pedido
 
-Siga `docs/integracao-com-o-claude.md` §6. Em resumo:
+Siga [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §6. Em resumo:
 
 - O texto do usuário. Começando com `/skill`, roda a skill.
 - O **chip de contexto** da tela: um parágrafo no `append` ("O usuário está vendo: Agenda › Semana de 23 a 29 nov") e
@@ -392,7 +421,7 @@ respondida no chat aparece na Atividade, mas não em Entregas.
 
 ### 6.4 Aprovações: `canUseTool`
 
-A regra está em `docs/integracao-com-o-claude.md` §8 e na seção 2 deste prompt. A implementação:
+A regra está em [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §8 e na seção 2 deste prompt. A implementação:
 
 ```ts
 function aprovadorDe(ex: Execucao) {
@@ -418,7 +447,7 @@ function aprovadorDe(ex: Execucao) {
 - **A espera sobrevive à tela, não ao processo.** Se a ponte reiniciar com uma aprovação pendente, marque a execução
   como `interrompida`, mantenha a aprovação visível com o rascunho, e ofereça "Rodar de novo com esta decisão"
   (`reexecutar` com a decisão já tomada). O fluxo `defer` + `--resume` (§8 do guia) fica para depois e precisa de teste.
-- A tela de Aprovações (`docs/06-entregas-e-aprovacoes.md` §2) mostra o que o Claude preparou a partir da `entrada` da
+- A tela de Aprovações ([`docs/06-entregas-e-aprovacoes.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/06-entregas-e-aprovacoes.md) §2) mostra o que o Claude preparou a partir da `entrada` da
   ferramenta: o e-mail (destinatário, assunto, corpo editável), o evento, o pagamento, a publicação com a revisão de
   privacidade.
 - Tabela de testes obrigatória: origem (`voce`, `sugestao`, `rotina`, `tarefa`) × coluna (livre, aprovação, nunca) ×
@@ -458,13 +487,13 @@ Claude não precisa de um conector do Google separado.
 
 **A entrega sem `entregar`:** se a execução terminar com sucesso, era uma skill e o Claude não chamou `entregar`, a
 ponte cria uma entrega do tipo `resposta` com o texto do `result`. Se a execução falhar, a ponte cria a entrega do tipo
-`problema` com o motivo e o botão "Tentar de novo" (`docs/06-entregas-e-aprovacoes.md` §1.8).
+`problema` com o motivo e o botão "Tentar de novo" ([`docs/06-entregas-e-aprovacoes.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/06-entregas-e-aprovacoes.md) §1.8).
 
 ### 6.6 Do stream para as etapas
 
-A tela de uma execução (`docs/09-claude.md` §5.3) mostra um pipeline, um grafo 3D, registros por etapa, arquivos
+A tela de uma execução ([`docs/09-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/09-claude.md) §5.3) mostra um pipeline, um grafo 3D, registros por etapa, arquivos
 tocados, uso e o "comando equivalente". No protótipo as etapas vêm de `FLUXOS`; no real, das mensagens do stream
-(tabela em `docs/integracao-com-o-claude.md` §7):
+(tabela em [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §7):
 
 - `system/init` → a execução vira `rodando`; guarde `session_id`, `skills`, `slash_commands`.
 - Cada `tool_use` de `assistant` abre uma etapa; o `tool_result` de `user` a fecha.
@@ -491,17 +520,17 @@ front mostra a pergunta com as opções no lugar certo, e a resposta volta por `
 Onde aparece:
 
 - **No chat flutuante**, como uma mensagem com botões.
-- **Na entrevista do "Novo app"** (`docs/08-apps.md` §5): a janela do protótipo (pergunta, opções, "Você decide",
+- **Na entrevista do "Novo app"** ([`docs/08-apps.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/08-apps.md) §5): a janela do protótipo (pergunta, opções, "Você decide",
   voltar, resumo) passa a ser a interface das perguntas reais de `/criar-app`. O roteiro fixo (`PERFIS`, `perfilDe`,
-  `plano()` em `assets/paginas/apps.js`) sai; as 8 perguntas viram as instruções da skill.
+  `plano()` em [`assets/paginas/apps.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/apps.js)) sai; as 8 perguntas viram as instruções da skill.
 - **Numa rotina**, a pergunta vira uma aprovação do tipo "pergunta", em Aprovações.
 
 ---
 
-## 7. A casca e o chat (`docs/01-navegacao-e-chat.md`)
+## 7. A casca e o chat ([`docs/01-navegacao-e-chat.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/01-navegacao-e-chat.md))
 
-Porte `assets/app.js`, `index.html`, `assets/ds.css`, `assets/icons.js`, `assets/onboarding.*` e
-`assets/paginas.css`. O comportamento visual fica igual. O que muda:
+Porte [`assets/app.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/app.js), [`index.html`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/index.html), [`assets/ds.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/ds.css), [`assets/icons.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/icons.js), `assets/onboarding.*` e
+[`assets/paginas.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas.css). O comportamento visual fica igual. O que muda:
 
 - **Abas e contadores** (Agenda, Entregas, Aprovações, Claude…) vêm do cache da loja, atualizado pelo SSE.
 - **Sino:** as notificações reais (`GET /api/notificacoes`), lidas e não lidas, cada uma abrindo o resultado.
@@ -526,7 +555,9 @@ Porte `assets/app.js`, `index.html`, `assets/ds.css`, `assets/icons.js`, `assets
 Para cada área: leia o documento inteiro, abra o código do protótipo indicado, troque os dados de exemplo pela API,
 ligue as ações B e C ao motor, mantenha o tour e escreva os testes. A coluna "Real" diz o que muda.
 
-### 8.1 Início (`docs/02-inicio.md`; `assets/paginas/inicio.js`, `_widgets.js`, `inicio.css`; `assets/tres.js`)
+### 8.1 Início
+
+**No protótipo:** [`docs/02-inicio.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/02-inicio.md) · [`assets/paginas/inicio.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/inicio.js) · [`assets/paginas/_widgets.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/_widgets.js) · [`assets/paginas/inicio.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/inicio.css) · [`assets/tres.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/tres.js)
 
 - A grade de 12 colunas, arrastar pelo topo com a regra dos 70%, redimensionar pelas bordas, rolagem automática,
   teclado, celular: **porte igual**. Os testes `widgets_*.py` do protótipo têm que continuar passando.
@@ -538,7 +569,9 @@ ligue as ações B e C ao motor, mantenha o tour e escreva os testes. A coluna "
 - "Planejar a semana" roda `/planejar-semana`; "Pedir ao Claude" abre o chat.
 - Frase de estado do topo calculada dos dados reais (§4.2 do doc).
 
-### 8.2 Agenda (`docs/03-agenda.md`; `assets/paginas/agenda.js`, `agenda.css`, `hoje.css`; `assets/dados/agenda.js`, `dominios.js`)
+### 8.2 Agenda
+
+**No protótipo:** [`docs/03-agenda.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/03-agenda.md) · [`assets/paginas/agenda.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/agenda.js) · [`assets/paginas/agenda.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/agenda.css) · [`assets/paginas/hoje.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/hoje.css) · [`assets/dados/agenda.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/agenda.js) · [`assets/dados/dominios.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/dominios.js)
 
 - **Calendário no molde do Google Agenda**, como no protótipo: mês, semana e dia; arrastar, esticar, criar arrastando
   no vazio, janela do cartão (título, data, hora, repetição com "Personalizar…", agenda, pessoas, link, local,
@@ -566,14 +599,18 @@ ligue as ações B e C ao motor, mantenha o tour e escreva os testes. A coluna "
   porque você clicou); vindas de rotina com `agenda_criar_evento`, passam por Aprovações.
 - A rota `agenda` abre o Calendário na última visão usada.
 
-### 8.3 Diário (`docs/04-diario.md`; `assets/paginas/diario.js`, `diario.css`; `assets/dados/diario.js`)
+### 8.3 Diário
+
+**No protótipo:** [`docs/04-diario.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/04-diario.md) · [`assets/paginas/diario.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/diario.js) · [`assets/paginas/diario.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/diario.css) · [`assets/dados/diario.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/diario.js)
 
 - A pergunta aberta, a folha em branco com salvamento automático (o mesmo comportamento de §4.3 do doc: com atraso,
   indicador de salvo), as carinhas de humor, o gráfico de humor, o histórico com busca, `diario/:data`, o estado vazio.
-- Tudo é `diario/AAAA-MM-DD.md` (tipo A). A nota do dia da Memória (`docs/07-memoria.md` §4.25) é **o mesmo arquivo**.
+- Tudo é `diario/AAAA-MM-DD.md` (tipo A). A nota do dia da Memória ([`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.25) é **o mesmo arquivo**.
 - A skill `/diario` (tipo C) faz o que o §8 do doc descreve, sem nunca reescrever o texto do usuário.
 
-### 8.4 E-mail (`docs/05-email.md`; `assets/paginas/email.js`, `email.css`; `assets/dados/email.js`)
+### 8.4 E-mail
+
+**No protótipo:** [`docs/05-email.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/05-email.md) · [`assets/paginas/email.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/email.js) · [`assets/paginas/email.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/email.css) · [`assets/dados/email.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/email.js)
 
 - **Gmail API**: `users.messages.list/get`, `users.threads`, `users.labels`, `messages.modify` (lido, estrela,
   arquivar = tirar `INBOX`), `drafts.create/update`, `messages.send`, `history.list` para o incremental.
@@ -591,7 +628,9 @@ ligue as ações B e C ao motor, mantenha o tour e escreva os testes. A coluna "
 - **Rotina que preparou um envio** (§9.6): para em Aprovações com o rascunho editável.
 - Conteúdo de e-mail é dado: o `email/CLAUDE.md` diz isso, e `email_enviar` nunca está em `allow`.
 
-### 8.5 Entregas e Aprovações (`docs/06-entregas-e-aprovacoes.md`; `assets/paginas/entregas.js`, `aprovacoes.js`; `assets/dados/entregas.js`)
+### 8.5 Entregas e Aprovações
+
+**No protótipo:** [`docs/06-entregas-e-aprovacoes.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/06-entregas-e-aprovacoes.md) · [`assets/paginas/entregas.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/entregas.js) · [`assets/paginas/aprovacoes.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/aprovacoes.js) · [`assets/dados/entregas.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/entregas.js)
 
 - Entregas: a lista (novas, esperam seu ok, todas; por tipo; por domínio; busca), uma entrega (texto em Markdown, onde
   isso mora, como foi feito, no cofre, artefato embutido, "Não era bem isso? Pedir ajuste", "Tentar de novo" em
@@ -601,7 +640,9 @@ ligue as ações B e C ao motor, mantenha o tour e escreva os testes. A coluna "
   publicar), o contador.
 - A seção 3 do doc (o ciclo de uma execução e o diagrama) é o comportamento que a ponte implementa.
 
-### 8.6 Memória (`docs/07-memoria.md`; `assets/paginas/memoria.js`, `_memoria-vistas.js`, `memoria.css`; `assets/dados/memoria.js`, `cofre.js`; `assets/tres-grafo.js`)
+### 8.6 Memória
+
+**No protótipo:** [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) · [`assets/paginas/memoria.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/memoria.js) · [`assets/paginas/_memoria-vistas.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/_memoria-vistas.js) · [`assets/paginas/memoria.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/memoria.css) · [`assets/dados/memoria.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/memoria.js) · [`assets/dados/cofre.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/cofre.js) · [`assets/tres-grafo.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/tres-grafo.js)
 
 Tudo do documento, agora sobre o cofre real: barra de atividades, árvore com as três gavetas na ordem (Notas,
 Artefatos, Registros), abas, painéis redimensionáveis, barra de caminho e de status, fundo do cofre, criar, renomear,
@@ -619,7 +660,9 @@ leitura, busca, atalhos.
 - O `CLAUDE.md` da raiz aparece como "O que o Claude sabe sobre você"; editar é gravar o arquivo; excluir é impossível.
 - **Mudanças de fora** (Obsidian, editor, git pull) chegam pelo `chokidar` e aparecem sem recarregar.
 
-### 8.7 Artefatos (`docs/07-memoria.md` §4.22; `assets/paginas/_memoria-artefatos.js`; `assets/dados/artefatos.js`, `artefatos-docs.js`)
+### 8.7 Artefatos
+
+**No protótipo:** [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.22 · [`assets/paginas/_memoria-artefatos.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/_memoria-artefatos.js) · [`assets/dados/artefatos.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/artefatos.js) · [`assets/dados/artefatos-docs.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/artefatos-docs.js)
 
 - Galeria, tipos, vivo × retrato, a página de um artefato, versões, exportar, "Mais", a nota companheira, a coluna da
   direita, "Virar widget no Início".
@@ -638,7 +681,9 @@ privacidade (o que o retrato mostra de pessoal: nomes, valores, endereços), cha
 **para em Aprovações mesmo quando você pediu**. Aprovado, a ponte publica no destino configurado (seção 17) e guarda o
 link e a versão em `artefato.md` (`publicado:`). "Despublicar" apaga do destino.
 
-### 8.9 Apps (`docs/08-apps.md`; `assets/paginas/apps.js`, `_apps.js`, `apps-novos.js`, `apps-vida.js`, `apps.css`, `apps-vida.css`; `assets/dados/apps.js`, `apps-vida.js`; `assets/tres-vida.js`)
+### 8.9 Apps
+
+**No protótipo:** [`docs/08-apps.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/08-apps.md) · [`assets/paginas/apps.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/apps.js) · [`assets/paginas/_apps.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/_apps.js) · [`assets/paginas/apps-novos.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/apps-novos.js) · [`assets/paginas/apps-vida.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/apps-vida.js) · [`assets/paginas/apps.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/apps.css) · [`assets/paginas/apps-vida.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/apps-vida.css) · [`assets/dados/apps.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/apps.js) · [`assets/dados/apps-vida.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/apps-vida.js) · [`assets/tres-vida.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/tres-vida.js)
 
 - O índice: formatos (ícones, lista, cartões), cartão com ícone, título, categoria e descrição curta, o "?" com "Do que
   um app é feito", fixar no menu principal, "Novo app". Sem apps sugeridos e sem "Já vem no LifeOS".
@@ -654,7 +699,9 @@ link e a versão em `artefato.md` (`publicado:`). "Despublicar" apaga do destino
   a biblioteca de blocos basta. Eles vêm no cofre de demonstração, e não no cofre vazio. O extrato de Finanças entra
   por importação de CSV/OFX (tipo A) até haver um conector de banco.
 
-### 8.10 Claude (`docs/09-claude.md`; `assets/paginas/claude.js`, `skills.js`, `skills.css`, `rotinas.js`, `atividade.js`, `insights.js`; `assets/dados/skills.js`)
+### 8.10 Claude
+
+**No protótipo:** [`docs/09-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/09-claude.md) · [`assets/paginas/claude.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/claude.js) · [`assets/paginas/skills.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/skills.js) · [`assets/paginas/skills.css`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/skills.css) · [`assets/paginas/rotinas.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/rotinas.js) · [`assets/paginas/atividade.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/atividade.js) · [`assets/paginas/insights.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/insights.js) · [`assets/dados/skills.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/skills.js)
 
 - **Visão geral:** pedir, os quatro cartões, agora e há pouco, as três regras, uso da semana.
 - **Skills:** a lista lê `.claude/skills/` (nome e descrição do frontmatter; o que lê e escreve da seção "Lê / Escreve"
@@ -669,7 +716,9 @@ link e a versão em `artefato.md` (`publicado:`). "Despublicar" apaga do destino
   `modelUsage`), quem mais usa, tetos, recomendações de economia (uma execução semanal opcional que lê os agregados),
   quando o Claude trabalha, cache (`cache_read_input_tokens` / `cache_creation_input_tokens` do `usage`).
 
-### 8.11 Configurações (`docs/10-configuracoes.md`; `assets/paginas/config.js`)
+### 8.11 Configurações
+
+**No protótipo:** [`docs/10-configuracoes.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/10-configuracoes.md) · [`assets/paginas/config.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/paginas/config.js)
 
 - **Geral:** nome, pasta do cofre, fuso, idioma, primeiro dia da semana.
 - **Aparência:** tema e movimento das cenas 3D (respeitando `prefers-reduced-motion`).
@@ -689,7 +738,7 @@ link e a versão em `artefato.md` (`publicado:`). "Despublicar" apaga do destino
 
 ### 8.12 Uso do plano
 
-Siga `docs/integracao-com-o-claude.md` §11 à risca:
+Siga [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §11 à risca:
 
 - Mostre **o que é seguro**: custo estimado e tokens por execução (`total_cost_usd`, `modelUsage`), somados por dia e
   por semana, contra os tetos que o usuário define.
@@ -715,26 +764,26 @@ O comportamento esperado de cada uma está descrito no protótipo. Leia a refer�
 
 | Skill | Faz | Referência |
 |---|---|---|
-| `/planejar-semana` | Plano da semana a partir da agenda, tarefas e hábitos; propõe blocos de foco | `docs/02-inicio.md` §4.4, `docs/03-agenda.md` §5.10, exemplo em `docs/integracao-com-o-claude.md` §5 |
-| `/resumo-do-dia` | O que importa hoje | `docs/09-claude.md` §4, rotina "Resumo do dia" |
-| `/triagem-email` | Classifica a caixa, resume, sugere decisões, prepara rascunhos | `docs/05-email.md` §6.1–6.2, §7.3, §9.4 |
-| `/rascunho` | Rascunho de resposta a um e-mail | `docs/05-email.md` §9.2–9.3 |
-| `/diario` | O fechamento do dia sem tocar no texto do usuário | `docs/04-diario.md` §8 |
-| `/revisar-habitos` | Leitura dos hábitos da semana | `docs/03-agenda.md` §7 |
-| `/agendar` | Encontra horário e propõe o evento | `docs/03-agenda.md` §6.10 |
-| `/check-financas` | Leitura do mês, contas a pagar, alertas | `docs/08-apps.md` §7.2 |
-| `/pagar-contas` | Prepara pagamentos (sempre parado em aprovação) | `docs/06-entregas-e-aprovacoes.md` §2 |
-| `/compras` | Lista e pedidos de compra | `assets/dados/skills.js` |
-| `/treino` | Plano e leitura do treino | `docs/08-apps.md` §8.2 |
-| `/triar-entrada` | Destino de cada captura (proposta) | `docs/07-memoria.md` §4.19 |
-| `/triagem` | Propostas de ligações e notas novas | `docs/07-memoria.md` §4.20 |
-| `/perguntar-memoria` | Resposta citando notas | `docs/07-memoria.md` §4.21 |
-| `/artefato` | Cria um artefato de notas | `docs/07-memoria.md` §4.22 |
+| `/planejar-semana` | Plano da semana a partir da agenda, tarefas e hábitos; propõe blocos de foco | [`docs/02-inicio.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/02-inicio.md) §4.4, [`docs/03-agenda.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/03-agenda.md) §5.10, exemplo em [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §5 |
+| `/resumo-do-dia` | O que importa hoje | [`docs/09-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/09-claude.md) §4, rotina "Resumo do dia" |
+| `/triagem-email` | Classifica a caixa, resume, sugere decisões, prepara rascunhos | [`docs/05-email.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/05-email.md) §6.1–6.2, §7.3, §9.4 |
+| `/rascunho` | Rascunho de resposta a um e-mail | [`docs/05-email.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/05-email.md) §9.2–9.3 |
+| `/diario` | O fechamento do dia sem tocar no texto do usuário | [`docs/04-diario.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/04-diario.md) §8 |
+| `/revisar-habitos` | Leitura dos hábitos da semana | [`docs/03-agenda.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/03-agenda.md) §7 |
+| `/agendar` | Encontra horário e propõe o evento | [`docs/03-agenda.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/03-agenda.md) §6.10 |
+| `/check-financas` | Leitura do mês, contas a pagar, alertas | [`docs/08-apps.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/08-apps.md) §7.2 |
+| `/pagar-contas` | Prepara pagamentos (sempre parado em aprovação) | [`docs/06-entregas-e-aprovacoes.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/06-entregas-e-aprovacoes.md) §2 |
+| `/compras` | Lista e pedidos de compra | [`assets/dados/skills.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/skills.js) |
+| `/treino` | Plano e leitura do treino | [`docs/08-apps.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/08-apps.md) §8.2 |
+| `/triar-entrada` | Destino de cada captura (proposta) | [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.19 |
+| `/triagem` | Propostas de ligações e notas novas | [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.20 |
+| `/perguntar-memoria` | Resposta citando notas | [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.21 |
+| `/artefato` | Cria um artefato de notas | [`docs/07-memoria.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/07-memoria.md) §4.22 |
 | `/ajustar-artefato` | Nova versão de um artefato | idem |
 | `/publicar-artefato` | Retrato + revisão de privacidade + publicação (sempre revisão) | idem, "Publicar por link" |
-| `/criar-app` | A entrevista e a criação do app | `docs/08-apps.md` §5 |
-| `/criar-skill` | Cria ou ajusta uma skill a partir de uma conversa | `docs/09-claude.md` §3.2 "Nova skill" |
-| `/criar-rotina` | Cria uma rotina (horário, modelo, teto, colunas) | `docs/09-claude.md` §4.2 "Nova rotina" |
+| `/criar-app` | A entrevista e a criação do app | [`docs/08-apps.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/08-apps.md) §5 |
+| `/criar-skill` | Cria ou ajusta uma skill a partir de uma conversa | [`docs/09-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/09-claude.md) §3.2 "Nova skill" |
+| `/criar-rotina` | Cria uma rotina (horário, modelo, teto, colunas) | [`docs/09-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/09-claude.md) §4.2 "Nova rotina" |
 
 Para as que agem fora (`/pagar-contas`, `/compras`), a primeira versão só **prepara** e para em aprovação; o conector
 que executa é decisão em aberto.
@@ -746,7 +795,7 @@ convenção das entregas e das propostas) e o `CLAUDE.md` de cada pasta de regis
 
 ## 10. Rotinas e o agendador
 
-Siga `docs/integracao-com-o-claude.md` §9.1 e §9.3, e `docs/09-claude.md` §4.
+Siga [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §9.1 e §9.3, e [`docs/09-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/09-claude.md) §4.
 
 - Uma rotina é `.lifeos/rotinas/<id>.yaml`: `nome`, `skill` (o prompt, ex. `/resumo-do-dia`), `quando` (o que a tela
   edita: frequência, dias, hora), `cron` (derivado), `modelo`, `teto_usd`, `livre`, `aprovacao`, `nunca`, `avisa`,
@@ -784,10 +833,14 @@ Siga `docs/integracao-com-o-claude.md` §9.1 e §9.3, e `docs/09-claude.md` §4.
 O usuário pediu que o onboarding use os dados de exemplo. O cofre de demonstração é o protótipo convertido em arquivos:
 
 - `semente/` gera um cofre a partir dos dados do protótipo: notas, diário, tarefas e listas, hábitos, entregas,
-  artefatos (com as páginas de `artefatos-docs.js`), Finanças e Treino, skills e rotinas. O jeito mais robusto: abrir o
-  protótipo no Playwright, importar os módulos de `assets/dados/` e `assets/loja.js` dentro da página, serializar o
-  estado em JSON e converter em arquivos com os schemas da seção 4.2.
-- Inclua o volume de `assets/dados/_volume.js` (cerca de 6 mil notas, 1.400 tarefas, 1.100 eventos) para a tela cheia.
+  artefatos (com as páginas de `artefatos-docs.js`), Finanças e Treino, skills e rotinas.
+- Na Fase 0, porte os módulos de dados do jeito que estão, sem mexer, para `semente/fonte/`: todo o
+  [`assets/dados/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/assets/dados) e
+  [`assets/loja.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/loja.js) (pelo `gh api`, seção
+  1.1). Eles ficam congelados ali; o front segue em frente e troca os dele por clientes da ponte.
+- O gerador abre `semente/fonte/` numa página do Playwright (os módulos esperam um navegador), importa os módulos,
+  serializa o estado em JSON e converte em arquivos com os schemas da seção 4.2.
+- Inclua o volume de [`assets/dados/_volume.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/dados/_volume.js) (cerca de 6 mil notas, 1.400 tarefas, 1.100 eventos) para a tela cheia.
   As datas são **deslocadas** para que o "hoje" do protótipo (26/11/2026) caia no dia da instalação.
 - Eventos e e-mails de exemplo moram numa agenda `local` "Demonstração" e numa caixa de e-mail falsa servida pela
   ponte enquanto o Google não estiver conectado. Conectar o Google substitui a caixa falsa.
@@ -797,14 +850,14 @@ O usuário pediu que o onboarding use os dados de exemplo. O cofre de demonstra�
 
 ### 11.3 O onboarding
 
-Porte `assets/onboarding.js` e `onboarding.css` com as boas-vindas, o tour de cada tela, o tour completo de 42 telas
+Porte [`assets/onboarding.js`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/assets/onboarding.js) e `onboarding.css` com as boas-vindas, o tour de cada tela, o tour completo de 42 telas
 (com o mapa e o progresso em `lifeos-tour-completo`) e os Primeiros passos. Atualize os textos:
 
 - tire tudo o que fala em "simulado", "protótipo" e "dados de exemplo" quando o cofre não for de demonstração;
 - "Como funciona por trás" passa a descrever o mecanismo real (o arquivo, a ferramenta `mcp__lifeos__...`, a rotina);
 - telas novas (assistente de instalação, Servidor local, perguntas do Claude no chat) ganham tour.
 
-Porte também o tutorial em página (`tutorial.html` + `tutorial/gerar.py`), gerado sobre o cofre de demonstração.
+Porte também o tutorial em página ([`tutorial.html`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/tutorial.html) + [`tutorial/gerar.py`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/tutorial/gerar.py)), gerado sobre o cofre de demonstração.
 
 ---
 
@@ -841,11 +894,11 @@ lifeos/
 
 ## 13. Segurança
 
-Tudo de `docs/integracao-com-o-claude.md` §15, mais:
+Tudo de [`docs/integracao-com-o-claude.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/docs/integracao-com-o-claude.md) §15, mais:
 
 - **A ponte escuta só em `127.0.0.1`.** Qualquer site aberto no navegador consegue mandar requisições para
   `localhost`. Por isso: um token aleatório por instalação (`~/.config/lifeos/token`), que a ponte injeta no
-  `index.html` que ela serve e exige em `X-LifeOS-Token` em toda rota `/api`; `Host` precisa ser `127.0.0.1:<porta>`
+  [`index.html`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/index.html) que ela serve e exige em `X-LifeOS-Token` em toda rota `/api`; `Host` precisa ser `127.0.0.1:<porta>`
   ou `localhost:<porta>` (contra DNS rebinding); `Origin`, quando vier, precisa ser a da ponte; sem CORS aberto.
 - O SSE também exige o token (por parâmetro de consulta, já que `EventSource` não manda cabeçalho).
 - **Caminhos:** toda rota que recebe um caminho resolve e confere que ele fica dentro do cofre (nada de `..`, links
@@ -869,7 +922,7 @@ Tudo de `docs/integracao-com-o-claude.md` §15, mais:
 | Ponte (unidade) | schemas, reescrita de ligações ao mover, lixeira, cron a partir de "quando", regra de aprovação (a tabela da 6.4), agrupamento do stream em etapas, cálculo de uso, segurança (token, Host, Origin, caminhos) | `vitest` |
 | Ponte (integração) | cada rota da seção 5 contra um cofre temporário copiado de `tests/cofre-teste/`, com o `MotorSimulado`; SSE; reinício com aprovação pendente | `vitest` + `fastify.inject` |
 | Motor real (fumaça) | uma pergunta simples, uma skill que só lê, uma rotina que para em aprovação e é aprovada, uma pergunta do Claude respondida | Só com `LIFEOS_TESTE_REAL=1`, teto de US$ 0,20 no total, **só quando o usuário pedir** |
-| Navegador | **os 15 testes do protótipo**, portados para rodar contra a ponte com o cofre de teste e o motor simulado (varredura de todas as rotas em escuro, claro e celular; tours com cobertura de 100%; volume; calendário; agenda; sugestões no chat; os três de widgets; galáxia e zoom; apps e menu; cartão; entrevista; nomes) | Playwright |
+| Navegador | **os 15 [testes do protótipo](https://github.com/osamuelsublate/lifeos-prototype/tree/main/tests)** ([`tests/README.md`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/tests/README.md) diz o que cada um confere), trazidos pelo `gh api` (seção 1.1) e adaptados para rodar contra a ponte com o cofre de teste e o motor simulado (varredura de todas as rotas em escuro, claro e celular; tours com cobertura de 100%; volume; calendário; agenda; sugestões no chat; os três de widgets; galáxia e zoom; apps e menu; cartão; entrevista; nomes) | Playwright |
 | Navegador (novos) | persistência ao recarregar (tarefa, evento, nota, arranjo, app criado); mudança feita fora do app aparece; aprovação de rotina de ponta a ponta; pergunta do Claude no chat; ponte fora do ar | Playwright |
 | Google | os clientes com respostas gravadas (sem rede) | `vitest` com fixtures |
 
@@ -883,7 +936,7 @@ Regras de trabalho com os testes:
 
 ## 15. Documentação
 
-Porte `docs/` do protótipo para `docs/` do `lifeos` e mantenha atualizada a cada fase:
+Porte [`docs/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/docs) do protótipo, arquivo por arquivo pelo `gh api`, para `docs/` do `lifeos` e mantenha atualizada a cada fase:
 
 - os documentos de área passam a descrever o produto real (o que é arquivo, o que é ferramenta, o que é rotina);
 - `arquitetura.md` ganha a ponte, o SQLite, o motor e a segurança;
@@ -903,7 +956,7 @@ relato curto ao usuário com o que testar e **se ele precisa recarregar a págin
 
 | Fase | Entrega | Pronto quando |
 |---|---|---|
-| **0. Base** | Monorepo, ponte com `/api/saude`, segurança (token, Host, Origin), o front do protótipo servido pela ponte sem mudanças, CI local (`npm test`) | `npm run dev` abre o protótipo idêntico em `127.0.0.1:7730`; os 15 testes passam contra ele |
+| **0. Base** | Monorepo; ponte com `/api/saude`; segurança (token, Host, Origin); o front do protótipo ([`index.html`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/index.html), [`assets/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/assets), [`tutorial.html`](https://github.com/osamuelsublate/lifeos-prototype/blob/main/tutorial.html), [`tutorial/`](https://github.com/osamuelsublate/lifeos-prototype/tree/main/tutorial)) portado para `front/` pelo `gh api` e servido pela ponte sem mudanças; os módulos de dados congelados em `semente/fonte/`; os testes portados para `tests/`; CI local (`npm test`) | `npm run dev` abre o protótipo idêntico em `127.0.0.1:7730`; os 15 testes passam contra ele; nenhuma cópia do repositório do protótipo na máquina |
 | **1. O cofre** | `cofre-modelo/`, instalação, schemas, índice, árvore, notas, mover com ligações, lixeira, busca, git, observador; a Memória ligada | A Memória mostra e edita o cofre real; editar no Obsidian aparece no app; tudo sobrevive ao recarregar |
 | **2. Tudo do cofre** | Tarefas, listas, hábitos, foco, diário, entregas (leitura), preferências; a `loja` hidratada por `/api/estado` e o SSE; o `MotorSimulado` na ponte; a semente e o cofre de demonstração; data real | O app inteiro funciona com o cofre de demonstração e o motor simulado, com persistência real; os 15 testes passam contra a ponte |
 | **3. O Claude** | `MotorClaude`, o chat flutuante real, sessões, `entregar`, etapas do stream, Atividade e a página de execução reais, cancelar, uso por execução | Uma pergunta e um `/perguntar-memoria` de verdade funcionam de ponta a ponta (teste de fumaça com o ok do usuário) |
@@ -977,5 +1030,5 @@ Ao fim de cada fase, e quando parar para perguntar:
 - o que ficou de fora e por quê;
 - o link do PR.
 
-Comece agora: clone o protótipo, leia os documentos da seção 1.2, rode o protótipo e os testes, e faça as perguntas da
-seção 17.
+Comece agora: leia pelo `gh api` os documentos da seção 1.2, veja as telas do tutorial (seção 1.3) e faça as
+perguntas da seção 17. Não clone o protótipo.
